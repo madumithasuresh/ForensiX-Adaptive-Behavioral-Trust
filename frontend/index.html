@@ -1,0 +1,336 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForensiX — Adaptive NHI Trust</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:#172033;font:13px Segoe UI,Arial,sans-serif}
+.side{position:fixed;inset:0 auto 0 0;width:230px;background:#fff;border-right:1px solid #e6ebf2;padding:22px 15px;overflow-y:auto}
+.brand{font-size:18px;font-weight:800;padding:8px 10px 24px}.logo{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;margin-right:8px}
+.nav div{padding:11px;border-radius:8px;color:#697386;margin:3px 0;cursor:pointer;user-select:none}
+.nav div:hover{background:#f4f7ff}.nav .on{background:#eef4ff;color:#1d4ed8;font-weight:700}
+.note{margin-top:14px;background:#f4f7ff;border:1px solid #dfe7fb;border-radius:11px;padding:11px;font-size:10px;line-height:1.55;color:#65718a}
+.main{margin-left:230px;padding:25px 28px;max-width:1300px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:24px}.sub{color:#6d7788;margin-top:4px;max-width:620px}
+.buttons{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid #dfe5ee;background:#fff;border-radius:8px;padding:8px 10px;font-weight:700;font-size:11px;cursor:pointer}
+.btn:hover{border-color:#9db8f7}.btn.on{background:#eef4ff;border-color:#9db8f7;color:#1d4ed8}
+.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+input.search{border:1px solid #dfe5ee;border-radius:8px;padding:8px 10px;font-size:11px;min-width:160px}
+.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(6,1fr)}.two{grid-template-columns:1.5fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.card{background:#fff;border:1px solid #e7ebf1;border-radius:12px;padding:15px;box-shadow:0 7px 24px #1e293b0a}
+.lab{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#778195;font-weight:800}
+.num{font-size:25px;font-weight:800;margin-top:5px}.hint{font-size:10px;color:#8992a3;margin-top:2px}
+.title{font-size:13px;font-weight:800;margin-bottom:12px}.chart{height:220px}
+.table{width:100%;border-collapse:collapse;font-size:11px}
+.table th{font-size:9px;text-transform:uppercase;color:#7d8798;text-align:left;border-bottom:1px solid #e8edf3;padding:8px}
+.table td{padding:9px;border-bottom:1px solid #f0f2f5}.table tr{cursor:pointer}.table tr:hover td{background:#fafbff}
+.state{padding:4px 7px;border-radius:14px;font-size:9px;font-weight:800}
+.normal{background:#eaf8ef;color:#16803a}.drifting{background:#fff6dc;color:#a25d00}.suspicious{background:#fff0e5;color:#b94c00}.high-risk{background:#ffebee;color:#b42318}
+.bar{width:75px;height:5px;background:#edf0f4;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2563eb}
+.events{max-height:340px;overflow:auto}.event{border-bottom:1px solid #eef1f5;padding:9px 0}.event b{font-size:11px}
+.meta,.ex{font-size:10px;color:#737e90;line-height:1.45;margin-top:3px}
+.gate{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:8px}
+.box{border:1px solid #dfe6f2;border-radius:9px;padding:11px;font-size:10px;line-height:1.5;background:#fbfcff}
+.circle{width:58px;height:58px;border-radius:50%;background:#edf4ff;color:#2457bd;display:grid;place-items:center;text-align:center;font-size:9px;font-weight:800}
+.arch{display:flex;align-items:center;gap:7px}.arch span{border:1px solid #dce4f0;border-radius:8px;padding:10px 6px;text-align:center;flex:1;font-size:9px;font-weight:800;background:#fbfcff}
+.small{font-size:10px;color:#7a8495}.footer{text-align:center;color:#8b94a3;font-size:10px;margin:22px}
+.screen{display:none}.screen.on{display:block}
+.chip{display:inline-block;padding:3px 9px;border-radius:12px;font-size:10px;font-weight:700;background:#eef2f8;color:#455066;margin-right:6px}
+.metricbig{font-size:28px;font-weight:800}
+.pill{padding:2px 8px;border-radius:10px;font-size:9px;font-weight:800}
+.pill.ok{background:#eaf8ef;color:#16803a}.pill.no{background:#ffebee;color:#b42318}
+.badgebar{height:8px;border-radius:5px;background:#edf0f4;overflow:hidden;margin-top:6px}.badgebar i{display:block;height:100%}
+.help p{line-height:1.6}
+@media(max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}.two,.three{grid-template-columns:1fr}.side{width:190px}.main{margin-left:190px}}
+</style></head><body>
+
+<aside class="side">
+  <div class="brand"><span class="logo">FX</span>ForensiX<span style="color:#2563eb">.</span></div>
+  <div class="nav" id="nav">
+    <div data-s="overview" class="on">◉ Overview</div>
+    <div data-s="monitor">⌁ Live Monitor</div>
+    <div data-s="profiles">◌ NHI Profiles</div>
+    <div data-s="engine">△ Trust Engine</div>
+    <div data-s="adaptation">✓ Adaptation</div>
+    <div data-s="attacklab">⚔ Attack Lab</div>
+    <div data-s="analytics">▤ Analytics</div>
+    <div data-s="model">◈ Model</div>
+    <div data-s="help">? Help</div>
+  </div>
+  <div class="note"><b>PS02 READY</b><br>Continuous stream · Individual profiles<br>Baseline poisoning resistance<br>Slow-burn + sudden deviation tests<br>Isolation Forest + One-Class SVM + SQLite</div>
+</aside>
+
+<main class="main">
+
+<!-- ============ OVERVIEW ============ -->
+<section class="screen on" id="s-overview">
+  <div class="top"><div><h1>Adaptive Behavioral Trust</h1><div class="sub">Real-time trust layer for Non-Human Identities · <b>Observe ≠ Trust</b></div></div>
+  <div class="buttons"><button class="btn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button><button class="btn" onclick="manualRefresh()">⟳ Refresh</button><button class="btn" onclick="resetA()">↺ Reset</button></div></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="title">What is this?</div>
+    <div class="small" style="font-size:12px;line-height:1.6">Non-Human Identities are machine accounts used by applications, services and automated workloads. ForensiX continuously learns their normal behavior, detects meaningful deviations and prevents suspicious behavior from automatically becoming part of the trusted baseline.</div>
+  </div>
+
+  <section class="grid kpis">
+    <div class="card"><div class="lab">NHIs monitored</div><div class="num" id="i">8</div><div class="hint">independent profiles</div></div>
+    <div class="card"><div class="lab">Normal</div><div class="num" id="n">0</div><div class="hint">● stable</div></div>
+    <div class="card"><div class="lab">Drifting</div><div class="num" id="d">0</div><div class="hint">● evolving</div></div>
+    <div class="card"><div class="lab">Suspicious</div><div class="num" id="s">0</div><div class="hint">● review</div></div>
+    <div class="card"><div class="lab">High-risk</div><div class="num" id="h">0</div><div class="hint">● strong evidence</div></div>
+    <div class="card"><div class="lab">Learning blocked</div><div class="num" id="b">0</div><div class="hint">anti-poisoning</div></div>
+  </section>
+  <div style="height:14px"></div>
+  <section class="grid two">
+    <div class="card"><div class="title">Live Risk & Trust Trend</div><div class="chart"><canvas id="chart"></canvas></div></div>
+    <div class="card"><div class="title">System Architecture</div>
+      <div class="arch"><span>Event</span>→<span>Features</span>→<span>Anomaly<br>Detection</span>→<span>Drift<br>Detection</span></div>
+      <div style="height:7px"></div>
+      <div class="arch"><span>Sequence<br>Analysis</span>→<span>Risk<br>Score</span>→<span>State</span></div>
+      <div style="height:7px"></div>
+      <div class="arch"><span>Adaptation<br>Gate</span>→<span>Trusted /<br>Candidate</span></div>
+    </div>
+  </section>
+  <div class="footer">Synthetic/sandboxed identities only · No real credentials or production systems · Local hackathon demonstration</div>
+</section>
+
+<!-- ============ LIVE MONITOR ============ -->
+<section class="screen" id="s-monitor">
+  <div class="top"><div><h1>Live Monitor</h1><div class="sub">Continuous synthetic activity stream, per-event scoring and state changes as they happen.</div></div>
+  <div class="buttons"><button class="btn" id="pauseBtn2" onclick="togglePause()">⏸ Pause</button><button class="btn" onclick="manualRefresh()">⟳ Refresh</button></div></div>
+  <section class="grid two">
+    <div class="card"><div class="title">Continuous Activity Stream</div>
+      <div style="margin-bottom:10px"><input class="search" id="evSearch" placeholder="Filter by identity, resource, action…" oninput="renderEvents()"></div>
+      <div class="events" id="events"></div>
+    </div>
+    <div class="card"><div class="title">Explainability & Adaptation Decision</div><div class="box" id="ex"><b>Waiting for live events...</b><div class="ex">The system will explain state transitions and baseline decisions.</div></div>
+      <div style="height:12px"></div>
+      <div class="title">Current Scenario</div>
+      <div style="font-size:20px;font-weight:800" id="sc2">NORMAL</div>
+    </div>
+  </section>
+</section>
+
+<!-- ============ NHI PROFILES ============ -->
+<section class="screen" id="s-profiles">
+  <div class="top"><div><h1>NHI Profiles</h1><div class="sub">Independent behavioral profile per identity: trusted baseline, candidate baseline and current trust posture.</div></div>
+  <div class="buttons"><input class="search" id="profSearch" placeholder="Search identity or state…" oninput="draw(lastProfiles||[])"><button class="btn" onclick="manualRefresh()">⟳ Refresh</button></div></div>
+  <div class="card"><div class="title">Identity Behavioral Profiles</div><div style="overflow:auto"><table class="table"><thead><tr><th>Identity</th><th>Type</th><th>State</th><th>Trust</th><th>Risk</th><th>Drift</th><th>Trusted Resources</th><th>Candidate</th><th>Adaptations</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+  <div style="height:14px"></div>
+  <div class="card"><div class="title" id="detailTitle">Select an identity for a detailed profile</div><div id="detailBody" class="small">Click any row above to inspect its feature breakdown on the Trust Engine screen.</div></div>
+</section>
+
+<!-- ============ TRUST ENGINE ============ -->
+<section class="screen" id="s-engine">
+  <div class="top"><div><h1>Trust Engine</h1><div class="sub">Hybrid risk combines novelty, frequency, temporal, sequence, context and accumulated evidence with an unsupervised ensemble: Isolation Forest + One-Class SVM + robust drift signals.</div></div></div>
+  <section class="grid two">
+    <div class="card"><div class="title">Hybrid Behavioral Risk Engine</div><div class="gate"><div class="box"><b>Behavior context</b><br>Novelty · Frequency · Time · Sequence · Relationships</div><div class="circle">RISK<br>ENGINE</div><div class="box"><b>Evidence</b><br>EWMA · persistence · 4-state trust</div></div>
+      <div style="height:12px"></div>
+      <div class="box"><b>Protected adaptation</b><br>New behavior → candidate profile → eligibility gate → trusted baseline only when repeated, stable and low-risk.</div>
+    </div>
+    <div class="card"><div class="title" id="engTitle">Feature breakdown — select an identity in NHI Profiles</div><div id="engBody"></div></div>
+  </section>
+</section>
+
+<!-- ============ ADAPTATION ============ -->
+<section class="screen" id="s-adaptation">
+  <div class="top"><div><h1>Adaptation Gate</h1><div class="sub">Every candidate decision is logged. Baseline updates only happen when behavior is repeated, stable and low-risk — otherwise the update is blocked and explained.</div></div>
+  <div class="buttons"><button class="btn" onclick="loadAdaptations()">⟳ Refresh</button></div></div>
+  <section class="grid three" style="margin-bottom:14px">
+    <div class="card"><div class="lab">Promotions</div><div class="metricbig" id="admPromo">0</div><div class="hint">baseline updated safely</div></div>
+    <div class="card"><div class="lab">Blocked</div><div class="metricbig" id="admBlock">0</div><div class="hint">learning gate closed</div></div>
+    <div class="card"><div class="lab">Total decisions logged</div><div class="metricbig" id="admTotal">0</div><div class="hint">stored in SQLite</div></div>
+  </section>
+  <div class="card"><div class="title">Recent Adaptation Decisions</div><div style="overflow:auto"><table class="table"><thead><tr><th>Identity</th><th>Time</th><th>Result</th><th>Reason</th></tr></thead><tbody id="admRows"></tbody></table></div></div>
+</section>
+
+<!-- ============ ATTACK LAB ============ -->
+<section class="screen" id="s-attacklab">
+  <div class="top"><div><h1>Attack Lab</h1><div class="sub">Scenario buttons change real backend event generation — not a frontend simulation.</div></div></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="title">Scenario Control</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn" onclick="scenario('normal')">Normal</button>
+      <button class="btn" onclick="scenario('legitimate_drift')">Legitimate Drift</button>
+      <button class="btn" onclick="scenario('sudden_attack')">Sudden Attack</button>
+      <button class="btn" onclick="scenario('slow_burn')">Slow-Burn Attack</button>
+      <button class="btn" onclick="scenario('baseline_poisoning')">Baseline Poisoning</button>
+      <button class="btn" onclick="resetA()">↺ Reset all</button>
+    </div>
+    <div style="font-size:22px;font-weight:800" id="sc">NORMAL</div>
+    <div class="small" id="scDesc" style="margin-top:6px">Baseline activity only — no injected deviation.</div>
+  </div>
+  <section class="grid two">
+    <div class="card"><div class="title">Design Claim</div><div style="font-size:16px;font-weight:800">Learn what is legitimate.<br>Reject what is risky.<br>Never let an attacker define <span style="color:#2563eb">NORMAL.</span></div></div>
+    <div class="card"><div class="title">State distribution under this scenario</div><div class="chart" style="height:180px"><canvas id="stateChart"></canvas></div></div>
+  </section>
+</section>
+
+<!-- ============ ANALYTICS ============ -->
+<section class="screen" id="s-analytics">
+  <div class="top"><div><h1>Analytics</h1><div class="sub">Aggregate trends across all monitored identities.</div></div></div>
+  <section class="grid two">
+    <div class="card"><div class="title">Average Risk & Trust (all identities)</div><div class="chart"><canvas id="chart2"></canvas></div></div>
+    <div class="card"><div class="title">Current State Mix</div><div class="chart"><canvas id="stateChart2"></canvas></div></div>
+  </section>
+  <div style="height:14px"></div>
+  <div class="card"><div class="title">Adaptation Totals</div>
+    <div class="grid three">
+      <div><div class="lab">Promoted</div><div class="metricbig" id="anPromo">0</div></div>
+      <div><div class="lab">Blocked</div><div class="metricbig" id="anBlock">0</div></div>
+      <div><div class="lab">Total events</div><div class="metricbig" id="anEvents">0</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODEL ============ -->
+<section class="screen" id="s-model">
+  <div class="top"><div><h1>Model & Accuracy</h1><div class="sub">Lightweight per-identity unsupervised ensemble: Isolation Forest + One-Class SVM with protected low-risk warm-up. Synthetic evaluation only.</div></div>
+  <div class="buttons"><button class="btn" onclick="loadModel()">⟳ Refresh</button></div></div>
+  <section class="grid two" style="margin-bottom:14px">
+    <div class="card"><div class="title">Model configuration</div><div id="modelCfg" class="small"></div></div>
+    <div class="card"><div class="title">Per-identity training status</div><div style="overflow:auto"><table class="table"><thead><tr><th>Identity</th><th>Trained</th><th>Samples</th><th>Anomaly now</th></tr></thead><tbody id="modelRows"></tbody></table></div></div>
+  </section>
+  <div class="card">
+    <div class="title">Synthetic Evaluation</div>
+    <div id="evalBox" class="small">Loading…</div>
+  </div>
+</section>
+
+<!-- ============ HELP ============ -->
+<section class="screen" id="s-help">
+  <div class="top"><div><h1>Help</h1><div class="sub">How to read ForensiX.</div></div></div>
+  <div class="card help">
+    <p><b>Non-Human Identities (NHIs)</b> are machine accounts — services, pipelines, automations — that act without a human directly at the keyboard. Because nobody is watching each action, they need their own behavioral trust layer.</p>
+    <p><b>The pipeline:</b> Event → Feature Extraction → Anomaly Detection → Drift Detection → Sequence Analysis → Risk Score → State → Adaptation Gate → Trusted/Candidate Baseline.</p>
+    <p><b>Four states:</b> NORMAL (matches baseline), DRIFTING (early, mild deviation), SUSPICIOUS (sustained or larger deviation), HIGH-RISK (strong, persistent evidence).</p>
+    <p><b>Observe ≠ Trust:</b> every new behavior is first logged as a <i>candidate</i>. It only gets promoted into the trusted baseline once it has been repeated, stayed stable, and stayed low-risk. Otherwise the update is blocked — this is what stops an attacker from slowly poisoning what "normal" means.</p>
+    <p><b>Isolation Forest:</b> after a short warm-up per identity, a small scikit-learn model learns the normal shape of that identity's own feature values and flags points that don't fit — a second, independent signal alongside the hand-built risk formula.</p>
+    <p><b>Model & Accuracy</b> uses simulated ground-truth labels generated by the Attack Lab scenarios, so results describe detection quality on synthetic traffic only, never a claim about a real deployment.</p>
+  </div>
+</section>
+
+<div class="footer">ForensiX · Observe. Evaluate. Adapt. Trust Safely.</div>
+</main>
+
+<script>
+let chart,chart2,stateChart,stateChart2,labels=[],risk=[],trust=[];
+let paused=false, lastProfiles=[], lastEvents=[], selectedId=null;
+const SCDESC={normal:"Baseline activity only — no injected deviation.",
+  legitimate_drift:"Identities gradually shift toward a new legitimate resource — should settle back to NORMAL/DRIFTING, not be blocked forever.",
+  sudden_attack:"Abrupt spike into sensitive write/deploy actions — should trigger SUSPICIOUS/HIGH-RISK quickly.",
+  slow_burn:"Small, patient deviations accumulate over time — tests EWMA/accumulated-evidence detection.",
+  baseline_poisoning:"Attacker repeats innocuous-looking single reads on a new resource, trying to get it promoted into the trusted baseline. Tests the adaptation gate's resistance."};
+
+const cls=s=>s.toLowerCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('on');
+  document.querySelectorAll('#nav div').forEach(el=>el.classList.toggle('on',el.dataset.s===name));
+  if(name==='adaptation') loadAdaptations();
+  if(name==='model') loadModel();
+}
+document.getElementById('nav').addEventListener('click',e=>{
+  const d=e.target.closest('div[data-s]'); if(d) showScreen(d.dataset.s);
+});
+
+function draw(ps){
+  lastProfiles=ps;
+  const q=(document.getElementById('profSearch')?.value||'').toLowerCase();
+  const filtered=ps.filter(p=>!q || p.identity_id.toLowerCase().includes(q) || p.state.toLowerCase().includes(q));
+  rows.innerHTML=filtered.map(p=>`<tr onclick="selectIdentity('${p.identity_id}')"><td><b>${esc(p.identity_id)}</b></td><td>${esc(p.identity_type)}</td><td><span class="state ${cls(p.state)}">${esc(p.state)}</span></td><td>${p.trust_score.toFixed(0)}<div class="bar"><i style="width:${p.trust_score}%"></i></div></td><td>${p.risk_score.toFixed(0)}</td><td>${p.drift_score.toFixed(0)}</td><td>${p.trusted_resources.slice(0,4).map(esc).join(", ")}</td><td>${p.candidate_resources.slice(0,3).map(esc).join(", ")||"—"}</td><td>${p.adaptation_count}</td></tr>`).join("");
+}
+
+function selectIdentity(id){
+  selectedId=id;
+  const p=lastProfiles.find(x=>x.identity_id===id); if(!p) return;
+  detailTitle.textContent=`${id} — ${p.identity_type} — ${p.state}`;
+  detailBody.innerHTML=`<div class="ex">${esc(p.last_explanation)}</div><div class="ex"><b>${esc(p.last_decision)}</b></div><div class="small" style="margin-top:8px">Trusted: ${p.trusted_resources.join(", ")||"—"}<br>Candidate: ${p.candidate_resources.join(", ")||"—"}</div>`;
+  engTitle.textContent=`Feature breakdown — ${id}`;
+  const e=lastEvents.find(x=>x.identity_id===id);
+  if(e){
+    const s=e.scores;
+    engBody.innerHTML=['novelty','frequency','temporal','sequence','context','accumulated'].map(k=>{
+      const v=s[k]??0;
+      return `<div style="margin-bottom:8px"><div class="small">${k} — ${v}</div><div class="badgebar"><i style="width:${v}%;background:${v>55?'#b42318':v>28?'#a25d00':'#16803a'}"></i></div></div>`;
+    }).join('') + `<div class="small" style="margin-top:8px">Isolation Forest anomaly: ${s.if_anomaly==null?'not trained yet':s.if_anomaly}</div>`;
+  } else { engBody.innerHTML='<div class="small">No recent event captured for this identity yet — wait for the live stream.</div>'; }
+}
+
+function renderEvents(){
+  const q=(document.getElementById('evSearch')?.value||'').toLowerCase();
+  const es=lastEvents.filter(e=>!q || (e.identity_id+e.resource+e.action).toLowerCase().includes(q));
+  events.innerHTML=es.slice(0,30).map(e=>`<div class="event"><b>${esc(e.identity_id)} · ${esc(e.action)} → ${esc(e.resource)}</b><div class="meta">${esc(e.state)} · Risk ${e.scores.risk} · Drift ${e.scores.drift} · Novelty ${e.scores.novelty}${e.scores.if_anomaly!=null?' · IF '+e.scores.if_anomaly:''}</div><div class="ex">${esc(e.explanation)}<br><b>${e.adapted?"✓ Baseline updated safely":"⊘ Baseline NOT updated"}</b> — ${esc(e.gate_reason)}</div></div>`).join("");
+}
+
+async function refresh(){
+  let [p,e,o]=await Promise.all([fetch("/api/profiles"),fetch("/api/events"),fetch("/api/overview")]);
+  p=await p.json();e=await e.json();o=await o.json();
+  lastEvents=e;
+  draw(p);renderEvents();
+  i.textContent=o.identities;n.textContent=o.states.NORMAL;d.textContent=o.states.DRIFTING;s.textContent=o.states.SUSPICIOUS;h.textContent=o.states["HIGH-RISK"];b.textContent=o.blocked;
+  sc.textContent=o.scenario.replaceAll("_"," ").toUpperCase(); sc2.textContent=sc.textContent;
+  scDesc.textContent=SCDESC[o.scenario]||'';
+  anPromo.textContent=o.adaptations; anBlock.textContent=o.blocked; anEvents.textContent=o.events;
+  admPromo.textContent=o.adaptations; admBlock.textContent=o.blocked;
+
+  let ar=p.reduce((x,y)=>x+y.risk_score,0)/p.length,at=p.reduce((x,y)=>x+y.trust_score,0)/p.length;
+  labels.push(new Date().toLocaleTimeString());risk.push(ar);trust.push(at);
+  if(labels.length>30){labels.shift();risk.shift();trust.shift()}
+  chart.update();chart2.update();
+
+  const counts={NORMAL:o.states.NORMAL,DRIFTING:o.states.DRIFTING,SUSPICIOUS:o.states.SUSPICIOUS,"HIGH-RISK":o.states["HIGH-RISK"]};
+  stateChart.data.datasets[0].data=Object.values(counts); stateChart.update();
+  stateChart2.data.datasets[0].data=Object.values(counts); stateChart2.update();
+
+  if(selectedId) selectIdentity(selectedId);
+}
+
+async function scenario(x){await fetch("/api/scenario/"+x,{method:"POST"});refresh()}
+async function resetA(){await fetch("/api/reset",{method:"POST"});labels=[];risk=[];trust=[];refresh()}
+async function manualRefresh(){await refresh()}
+async function togglePause(){
+  paused=!paused;
+  await fetch("/api/"+(paused?"pause":"resume"),{method:"POST"});
+  [pauseBtn,pauseBtn2].forEach(b=>{ if(b){ b.textContent=paused?"▶ Resume":"⏸ Pause"; b.classList.toggle('on',paused);} });
+}
+
+async function loadAdaptations(){
+  const rows=await (await fetch('/api/adaptations')).json();
+  admTotal.textContent=rows.length;
+  admRows.innerHTML=rows.map(r=>`<tr><td><b>${esc(r.identity_id)}</b></td><td>${esc(new Date(r.ts).toLocaleTimeString())}</td><td><span class="pill ${r.adapted?'ok':'no'}">${r.adapted?'PROMOTED':'BLOCKED'}</span></td><td class="small">${esc(r.reason)}</td></tr>`).join('');
+}
+
+async function loadModel(){
+  const m=await (await fetch('/api/model')).json();
+  modelCfg.innerHTML=`<div class="chip">${esc(m.algorithm)}</div><div class="chip">IF ${m.isolation_forest_trees} trees</div><div class="chip">OC-SVM ν ${m.one_class_svm_nu}</div><div class="chip">IF contamination ${m.isolation_forest_contamination}</div><div style="margin-top:10px">Features: ${m.features.join(', ')}</div><div class="small" style="margin-top:6px">Each identity trains its own ensemble after ${m.warmup_events_per_identity} clean warm-up observations. ${esc(m.training_policy)}</div>`;
+  modelRows.innerHTML=m.identities.map(x=>`<tr><td><b>${esc(x.identity_id)}</b></td><td><span class="pill ${x.trained?'ok':'no'}">${x.trained?'TRAINED':'WARMING UP'}</span></td><td>${x.samples}</td><td>${x.current_anomaly==null?'—':x.current_anomaly}</td></tr>`).join('');
+
+  const ev=await (await fetch('/api/evaluation')).json();
+  if(ev.status!=='ok'){
+    evalBox.innerHTML=`<div class="pill no">${esc(ev.message)}</div>`;
+  } else {
+    evalBox.innerHTML=`<div class="small" style="margin-bottom:10px">${esc(ev.note)}</div>
+    <div class="grid three">
+      <div><div class="lab">Accuracy</div><div class="metricbig">${(ev.accuracy*100).toFixed(1)}%</div></div>
+      <div><div class="lab">Precision</div><div class="metricbig">${(ev.precision*100).toFixed(1)}%</div></div>
+      <div><div class="lab">Recall</div><div class="metricbig">${(ev.recall*100).toFixed(1)}%</div></div>
+      <div><div class="lab">F1</div><div class="metricbig">${(ev.f1*100).toFixed(1)}%</div></div>
+      <div><div class="lab">False Positive Rate</div><div class="metricbig">${(ev.false_positive_rate*100).toFixed(1)}%</div></div>
+      <div><div class="lab">False Negative Rate</div><div class="metricbig">${(ev.false_negative_rate*100).toFixed(1)}%</div></div>
+    </div>
+    <div class="small" style="margin-top:10px">Avg detection latency: ${ev.detection_latency_steps==null?'n/a':ev.detection_latency_steps+' steps'} · TP ${ev.counts.tp} · FP ${ev.counts.fp} · TN ${ev.counts.tn} · FN ${ev.counts.fn}</div>`;
+  }
+}
+
+chart=new Chart(document.getElementById("chart"),{type:"line",data:{labels,datasets:[{label:"Avg Risk",data:risk,borderWidth:2,tension:.35,borderColor:'#dc2626'},{label:"Avg Trust",data:trust,borderWidth:2,tension:.35,borderColor:'#2563eb'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100},x:{ticks:{maxTicksLimit:7}}}}});
+chart2=new Chart(document.getElementById("chart2"),{type:"line",data:{labels,datasets:[{label:"Avg Risk",data:risk,borderWidth:2,tension:.35,borderColor:'#dc2626'},{label:"Avg Trust",data:trust,borderWidth:2,tension:.35,borderColor:'#2563eb'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100},x:{ticks:{maxTicksLimit:7}}}}});
+stateChart=new Chart(document.getElementById("stateChart"),{type:"bar",data:{labels:["NORMAL","DRIFTING","SUSPICIOUS","HIGH-RISK"],datasets:[{data:[0,0,0,0],backgroundColor:['#16803a','#a25d00','#b94c00','#b42318']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+stateChart2=new Chart(document.getElementById("stateChart2"),{type:"doughnut",data:{labels:["NORMAL","DRIFTING","SUSPICIOUS","HIGH-RISK"],datasets:[{data:[0,0,0,0],backgroundColor:['#16803a','#a25d00','#b94c00','#b42318']}]},options:{responsive:true,maintainAspectRatio:false}});
+
+let ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+ws.onmessage=e=>{let x=JSON.parse(e.data);if(x.type==="event"){ex.innerHTML=`<b>${esc(x.profile.identity_id)} · ${esc(x.profile.state)}</b><div class="ex">${esc(x.profile.last_explanation)}</div><div class="ex"><b>${esc(x.profile.last_decision)}</b></div>`;refresh()}};
+ws.onclose=()=>setTimeout(()=>location.reload(),1500);
+refresh();
+</script></body></html>
